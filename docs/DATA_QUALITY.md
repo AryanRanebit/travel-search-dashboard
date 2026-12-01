@@ -29,3 +29,7 @@ Nothing is dropped. All raw rows appear in `searches_clean`.
 | skyroute | 618 | 52 | 8.4 |
 
 **Finding:** goyatra has the worst missing-price rate (20.2%), followed by yatranow (14.1%). The other three sit between 8% and 9%. These rates come from how the synthetic generator was configured, so they illustrate the measurement, not any real provider.
+
+## Why the dashboard shows slightly different percentages
+
+The CSV above covers every raw record: its denominator is all rows, including duplicates and rows with an unknown destination. The dashboard's source-comparison table is computed over its displayed scope, which is deduplicated rows with a known destination. For goyatra that gives 20.8% (587 rows) instead of 20.2% (618 rows). Both are correct for their own denominator.
