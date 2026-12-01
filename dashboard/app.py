@@ -23,7 +23,11 @@ con = connect(read_only=True)
 st.title("Travel search dashboard")
 st.caption("All data is synthetic.")
 
-role = st.sidebar.selectbox("Role", list(ROLES))
+role = st.sidebar.selectbox("Role (demo)", list(ROLES))
+st.sidebar.warning(
+    "Demo only: the role filter shows row-level scoping. It is not real security. "
+    "There is no login and anyone can change the role."
+)
 
 h = analysis.headline(con, role)
 c1, c2, c3 = st.columns(3)
@@ -32,19 +36,25 @@ c2.metric("With a price", f"{h['priced']:,}")
 c3.metric("Avg price per traveller", f"INR {h['avg_price_per_traveller']:,.0f}")
 
 st.subheader("Searches per day")
-st.plotly_chart(px.line(analysis.daily_searches(con, role), x="day", y="searches"),
-                use_container_width=True)
+fig = px.line(analysis.daily_searches(con, role), x="day", y="searches")
+fig.update_xaxes(tickformat="%d %b", dtick=7 * 24 * 3600 * 1000, title="Search date")
+fig.update_yaxes(rangemode="tozero")
+st.plotly_chart(fig, use_container_width=True)
 
 left, right = st.columns(2)
 with left:
     st.subheader("Top destinations")
-    st.plotly_chart(px.bar(analysis.top_destinations(con, role), x="destination", y="searches"),
-                    use_container_width=True)
+    top = analysis.top_destinations(con, role)
+    fig = px.bar(top, x="destination", y="searches")
+    fig.update_xaxes(categoryorder="array", categoryarray=list(top["destination"]))
+    st.plotly_chart(fig, use_container_width=True)
 with right:
     st.subheader("Average price per traveller")
-    st.plotly_chart(px.bar(analysis.avg_price_by_destination(con, role),
-                           x="destination", y="avg_price_per_traveller"),
-                    use_container_width=True)
+    avg = analysis.avg_price_by_destination(con, role)
+    fig = px.bar(avg, x="destination", y="avg_price_per_traveller")
+    fig.update_xaxes(categoryorder="array", categoryarray=list(avg["destination"]))
+    fig.update_yaxes(rangemode="tozero", title="INR per traveller")
+    st.plotly_chart(fig, use_container_width=True)
 
 st.subheader("Lead time")
 st.dataframe(analysis.lead_time_buckets(con, role), use_container_width=True)
