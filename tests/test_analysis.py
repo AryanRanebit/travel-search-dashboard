@@ -82,3 +82,10 @@ def test_pipeline_end_to_end(tmp_path):
     out = run(tmp_path / "raw", tmp_path / "t.duckdb", tmp_path / "rep")
     assert out["loaded"] > 3000
     assert (tmp_path / "rep" / "source_comparison.csv").exists()
+
+
+def test_docs_name_the_worst_source_correctly(con):
+    from pathlib import Path
+    worst = analysis.source_quality(con).iloc[0]
+    doc = (Path(__file__).resolve().parent.parent / "docs" / "DATA_QUALITY.md").read_text()
+    assert f"{worst['source']} has the worst missing-price rate ({worst['missing_price_pct']}%)" in doc

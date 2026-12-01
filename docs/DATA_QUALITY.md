@@ -17,3 +17,15 @@ Nothing is dropped. All raw rows appear in `searches_clean`.
 - Price issues: 299 missing, 52 non-positive, 24 outliers
 
 "Missing price" in the source comparison means the cleaned price is NULL, so it includes the corrupt prices that rule R2 nulls out.
+
+## Per-source quality (from reports/source_comparison.csv)
+
+| Source | Rows | Missing price | Missing % |
+|---|---|---|---|
+| goyatra | 618 | 125 | 20.2 |
+| yatranow | 618 | 87 | 14.1 |
+| farewise | 618 | 57 | 9.2 |
+| tripmint | 618 | 54 | 8.7 |
+| skyroute | 618 | 52 | 8.4 |
+
+**Finding:** goyatra has the worst missing-price rate (20.2%), followed by yatranow (14.1%). The other three sit between 8% and 9%. These rates come from how the synthetic generator was configured, so they illustrate the measurement, not any real provider.
