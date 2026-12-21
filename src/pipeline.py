@@ -4,7 +4,7 @@
 """
 from pathlib import Path
 
-from . import analysis
+from . import report
 from .cleaning import clean_all
 from .generate_data import RAW_DIR, generate
 from .loader import DB_PATH, connect, load
@@ -19,7 +19,7 @@ def run(raw_dir=RAW_DIR, db_path=DB_PATH, report_dir=REPORT_DIR, regenerate=True
     con = connect(db_path)
     n = load(df, con)
     Path(report_dir).mkdir(parents=True, exist_ok=True)
-    analysis.source_quality(con).to_csv(Path(report_dir) / "source_comparison.csv", index=False)
+    report.build_reports(con, report_dir, raw_rows=sum(counts.values()) if counts else None)
     con.close()
     return dict(raw_rows=counts, loaded=n)
 

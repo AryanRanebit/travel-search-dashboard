@@ -3,4 +3,4 @@ __pycache__/
 *.pyc
 data/travel.duckdb
 data/raw/
-reports/*.csv
+reports/
