@@ -25,11 +25,44 @@ dashboard/app.py       Streamlit dashboard
 ```bash
 pip install -r requirements.txt
 python -m src.pipeline                        # generate, clean, load, write reports/
+python -m src.report                          # rewrite the committed results/
 pytest                                        # test suite
 python -m streamlit run dashboard/app.py      # open the dashboard
 ```
 
 The dashboard builds the data on first run if `data/travel.duckdb` does not exist.
+
+## Findings (committed in `results/`)
+
+The repository carries its own results, so nothing has to be run to see them.
+`python -m src.report` writes every table in `results/` from the same queries
+the dashboard runs, and `results/findings.md` holds the full write-up with
+denominators. Everything below is synthetic data.
+
+**Headline:** 2,937 searches in the dashboard scope (deduplicated,
+known destinations only), 2,583 of them priced (87.9%),
+average **₹6,437 per traveller**.
+
+| Top destination | Searches |
+| --- | --- |
+| Chennai | 211 |
+| Amritsar | 197 |
+| Patna | 195 |
+| Pune | 193 |
+| Hyderabad | 192 |
+
+**Lead time:** 1,479 searches (50.4%) are more
+than 60 days ahead. Average price per traveller moves by only 5% across the
+four lead-time buckets, so lead time barely separates prices in this dataset.
+
+**Source quality:** `goyatra` is the weakest feed
+(20.2% missing price across all rows,
+20.8% in the dashboard scope). Cleaning flags those rows
+rather than dropping them silently; the rules are in
+[docs/DATA_QUALITY.md](docs/DATA_QUALITY.md).
+
+Full tables: [results/findings.md](results/findings.md), plus one CSV per
+query in `results/`.
 
 ## Role-based row-level access (demo)
 
